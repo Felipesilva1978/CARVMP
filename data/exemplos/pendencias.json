@@ -1,0 +1,35 @@
+[
+  {
+    "car_id": "RJ-3304-047",
+    "imovel_nome": "Sítio Cachoeira",
+    "municipio": "Bom Jardim/RJ",
+    "tipo": "app_curso_dagua",
+    "base_legal": "Código Florestal (Lei 12.651/2012), art. 4º, I",
+    "descricao_tecnica": "Insuficiência de APP em curso d'água: faixa marginal declarada de 18 m, exigida 30 m para curso de até 10 m de largura.",
+    "valor_declarado": "18 m",
+    "valor_exigido": "30 m",
+    "prazo_dias": 30
+  },
+  {
+    "car_id": "RJ-3304-051",
+    "imovel_nome": "Fazenda Recanto",
+    "municipio": "Bom Jardim/RJ",
+    "tipo": "sobreposicao",
+    "base_legal": "Código Florestal (Lei 12.651/2012), art. 29, §2º",
+    "descricao_tecnica": "Sobreposição parcial do perímetro declarado com cadastro vizinho (RJ-3304-049), área conflitante de 2,1 ha.",
+    "valor_declarado": null,
+    "valor_exigido": null,
+    "prazo_dias": 30
+  },
+  {
+    "car_id": "RJ-3304-062",
+    "imovel_nome": "Sítio Três Pinheiros",
+    "municipio": "Bom Jardim/RJ",
+    "tipo": "documentacao",
+    "base_legal": "Normas do SICAR sobre instrução documental do cadastro",
+    "descricao_tecnica": "Pendência documental: ausência do CCIR para comprovação da situação do imóvel.",
+    "valor_declarado": null,
+    "valor_exigido": null,
+    "prazo_dias": 45
+  }
+]

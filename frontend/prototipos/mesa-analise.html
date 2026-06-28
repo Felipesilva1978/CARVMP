@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAR Vivo — Mesa de Análise (protótipo conceitual)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root{
+    --azul:#1351B4;--azul-d:#0c326f;--azul-esc:#071d41;--azul-cl:#dbe8fb;
+    --verde:#168821;--verde-cl:#e6f4e6;--verde-d:#0f6b1a;
+    --amarelo:#c79100;--amarelo-cl:#fff7df;
+    --vermelho:#E52207;--vermelho-cl:#fdeceb;--vermelho-d:#b81b06;
+    --magenta:#e0218a;
+    --bg:#eef2f7;--surf:#ffffff;--bd:#dce3ec;--bd2:#e9eef4;
+    --ink:#1b2733;--mute:#5d6b7a;--mute2:#8a97a6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Raleway',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  .app{max-width:1280px;margin:0 auto;min-height:100vh}
+  .ribbon{background:#FFCD07;color:#5c4700;font-size:10px;font-weight:700;text-align:center;padding:3px;letter-spacing:.04em}
+  .topbar{background:#fff;border-bottom:1px solid var(--bd);padding:0 22px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30}
+  .tb-l{display:flex;align-items:center;gap:12px}
+  .gov{font-weight:800;font-size:18px;color:var(--azul);letter-spacing:-.02em}.gov span{color:var(--verde)}
+  .tb-div{width:1px;height:22px;background:var(--bd)}
+  .tb-title{font-size:13.5px;font-weight:700;line-height:1.1}.tb-title small{display:block;font-size:10.5px;font-weight:500;color:var(--mute2)}
+  .tb-r{display:flex;align-items:center;gap:10px}
+  .who{text-align:right;font-size:11.5px;line-height:1.15}.who small{color:var(--mute2);font-size:10px}
+  .av{width:33px;height:33px;border-radius:50%;background:var(--azul-cl);color:var(--azul);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+
+  /* ===== LISTA ===== */
+  .list-head{padding:18px 22px 4px;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .list-head h1{font-size:18px;font-weight:800}
+  .list-head .hint{font-size:11.5px;color:var(--mute)}
+  .filters{display:flex;gap:7px;padding:12px 22px 6px;flex-wrap:wrap}
+  .fchip{font-size:11.5px;font-weight:700;border:1px solid var(--bd);background:#fff;border-radius:20px;padding:6px 13px;cursor:pointer;color:var(--mute);transition:.15s;display:flex;align-items:center;gap:7px}
+  .fchip .d{width:9px;height:9px;border-radius:50%}
+  .fchip.on{border-color:var(--azul);background:var(--azul-cl);color:var(--azul-d)}
+  .fchip .n{font-variant-numeric:tabular-nums;opacity:.8}
+
+  .table{margin:8px 22px 30px;background:#fff;border:1px solid var(--bd);border-radius:13px;overflow:hidden}
+  .tr{display:grid;grid-template-columns:14px 1.5fr 0.9fr 0.55fr 0.95fr 1.15fr 92px;gap:14px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--bd2);cursor:pointer;transition:.12s}
+  .tr:last-child{border:none}
+  .tr.h{cursor:default;background:#f7f9fc;font-size:10.5px;font-weight:700;color:var(--mute2);text-transform:uppercase;letter-spacing:.04em}
+  .tr:not(.h):hover{background:#f3f7fd}
+  .tr .bar{width:5px;height:34px;border-radius:3px;margin-left:-2px}
+  .v-verde{background:var(--verde)}.v-amarelo{background:var(--amarelo)}.v-vermelho{background:var(--vermelho)}
+  .t-name{font-size:13.5px;font-weight:700}.t-id{font-size:10.5px;color:var(--mute2);margin-top:2px}
+  .t-sub{font-size:12px;color:var(--mute)}
+  .status{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .s-verde{background:var(--verde-cl);color:var(--verde-d)}
+  .s-amarelo{background:var(--amarelo-cl);color:var(--amarelo)}
+  .s-vermelho{background:var(--vermelho-cl);color:var(--vermelho-d)}
+  .t-reason{font-size:11.5px;color:var(--mute);line-height:1.3}
+  .t-open{font-size:11.5px;font-weight:700;color:var(--azul);text-align:right;display:flex;align-items:center;gap:5px;justify-content:flex-end}
+
+  /* ===== FICHA (full screen) ===== */
+  .ficha{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:column}
+  .ficha.on{display:flex}
+  .fc-top{background:#fff;border-bottom:1px solid var(--bd);padding:12px 20px;display:flex;align-items:center;gap:14px}
+  .back{border:none;background:var(--bg);border-radius:8px;height:36px;padding:0 14px;cursor:pointer;font-family:inherit;font-weight:700;font-size:12.5px;color:var(--ink);display:flex;align-items:center;gap:7px;transition:.15s}
+  .back:hover{background:var(--bd)}
+  .fc-id{font-size:18px;font-weight:800}.fc-meta{font-size:12px;color:var(--mute);margin-top:1px}
+  .fc-status{margin-left:auto}
+
+  .tabs{background:#fff;border-bottom:1px solid var(--bd);padding:0 20px;display:flex;gap:2px;overflow-x:auto}
+  .tab{border:none;background:none;font-family:inherit;font-size:13px;font-weight:700;color:var(--mute);padding:13px 15px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:.15s}
+  .tab:hover{color:var(--ink)}
+  .tab.on{color:var(--azul);border-bottom-color:var(--azul)}
+  .tab .badge{font-size:9px;background:var(--vermelho);color:#fff;border-radius:20px;padding:1px 6px;margin-left:5px;vertical-align:middle}
+
+  .fc-body{flex:1;overflow:hidden;position:relative}
+  .pane{position:absolute;inset:0;overflow-y:auto;display:none}
+  .pane.on{display:block}
+
+  /* GEO pane = full map */
+  #geoPane{display:none}
+  #geoPane.on{display:block}
+  #map{position:absolute;inset:0;background:#3a4a2e;z-index:1}
+  .map-controls{position:absolute;top:14px;left:14px;z-index:10;background:#fff;border-radius:11px;box-shadow:0 4px 18px -6px rgba(0,0,0,.3);padding:11px;width:215px}
+  .mc-h{font-size:11px;font-weight:800;color:var(--azul-d);text-transform:uppercase;letter-spacing:.04em;margin-bottom:9px}
+  .layer-row{display:flex;align-items:center;gap:9px;padding:7px 0;cursor:pointer;border-bottom:1px solid var(--bd2)}
+  .layer-row:last-child{border:none}
+  .toggle{width:34px;height:19px;border-radius:12px;background:#cfd8e2;position:relative;flex:0 0 auto;transition:.18s}
+  .toggle::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 2px #0003}
+  .layer-row.on .toggle{background:var(--azul)}.layer-row.on .toggle::after{left:17px}
+  .lr-sw{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+  .lr-t{font-size:12px;font-weight:600;flex:1}
+  .map-legend{position:absolute;bottom:14px;left:14px;z-index:10;background:rgba(255,255,255,.95);border-radius:9px;padding:9px 12px;font-size:10.5px;color:var(--mute);box-shadow:0 3px 12px -4px rgba(0,0,0,.3)}
+  .map-legend b{color:var(--ink)}
+  .alert-flag{position:absolute;top:14px;right:14px;z-index:10;background:var(--vermelho);color:#fff;border-radius:11px;padding:11px 14px;max-width:280px;box-shadow:0 6px 20px -6px rgba(229,34,7,.5)}
+  .alert-flag .af-t{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:7px}
+  .alert-flag .af-d{font-size:11px;margin-top:5px;line-height:1.4;color:#ffe2dd}
+  .alert-flag .af-conf{margin-top:8px;font-size:10px;font-weight:700;background:rgba(255,255,255,.2);display:inline-block;padding:3px 8px;border-radius:5px}
+  .leaflet-prod-vertex{background:#FFCD07;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 3px #0006}
+
+  /* info panes */
+  .info-wrap{max-width:760px;margin:0 auto;padding:24px 22px 40px}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .info-card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:15px 17px}
+  .info-card.full{grid-column:1/-1}
+  .ic-l{font-size:10.5px;font-weight:700;color:var(--mute2);text-transform:uppercase;letter-spacing:.03em}
+  .ic-v{font-size:14.5px;font-weight:700;margin-top:4px}
+  .sec-l{font-size:11px;font-weight:800;color:var(--azul-d);text-transform:uppercase;letter-spacing:.05em;margin:6px 0 12px}
+  .doc-line{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--bd2);font-size:13px}
+  .doc-line:last-child{border:none}
+  .doc-ic{width:30px;height:30px;border-radius:7px;background:var(--vermelho-cl);color:var(--vermelho);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex:0 0 auto}
+  .doc-ok{margin-left:auto;font-size:11px;color:var(--verde-d);font-weight:700}
+  .alert-item{display:flex;gap:11px;background:#fff;border:1px solid var(--bd);border-left-width:4px;border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:9px}
+  .alert-item.alta{border-left-color:var(--vermelho)}.alert-item.media{border-left-color:var(--amarelo)}
+  .ai-ic{width:28px;height:28px;border-radius:7px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+  .alta .ai-ic{background:var(--vermelho-cl);color:var(--vermelho)}.media .ai-ic{background:var(--amarelo-cl);color:var(--amarelo)}
+  .ai-t{font-size:12.5px;font-weight:700}.ai-d{font-size:11.5px;color:var(--mute);margin-top:2px;line-height:1.4}
+
+  /* decision bar */
+  .decide{background:#fff;border-top:1px solid var(--bd);padding:12px 20px;display:flex;gap:9px;align-items:center}
+  .decide .di{font-size:11.5px;color:var(--mute);margin-right:auto;display:flex;align-items:center;gap:8px}
+  .btn{border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;border-radius:9px;padding:11px 18px;transition:.15s;display:flex;align-items:center;gap:7px}
+  .btn svg{width:15px;height:15px}.btn:active{transform:scale(.97)}
+  .btn-ap{background:var(--verde);color:#fff}.btn-ap:hover{background:var(--verde-d)}
+  .btn-not{background:var(--vermelho);color:#fff}.btn-not:hover{background:var(--vermelho-d)}
+  .btn-fwd{background:#fff;color:var(--azul);border:1.5px solid var(--azul)}.btn-fwd:hover{background:var(--azul-cl)}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,160%);background:#071d41;color:#fff;border-radius:11px;padding:12px 18px;font-size:13px;font-weight:600;box-shadow:0 16px 40px -12px #000a;z-index:80;transition:transform .4s cubic-bezier(.2,1.3,.4,1);display:flex;align-items:center;gap:10px}
+  .toast.on{transform:translate(-50%,0)}.toast svg{width:17px;height:17px}
+
+  /* header efficiency meter */
+  .effbar{display:flex;align-items:center;gap:16px;background:var(--bg);border:1px solid var(--bd);border-radius:11px;padding:7px 14px}
+  .eff-stat{display:flex;flex-direction:column;line-height:1}
+  .eff-stat .ev{font-size:15px;font-weight:800;color:var(--azul-esc);font-variant-numeric:tabular-nums}
+  .eff-stat .ev.idx{color:var(--verde)}
+  .eff-stat .el{font-size:9px;color:var(--mute);font-weight:600;margin-top:3px;text-transform:uppercase;letter-spacing:.03em}
+  .eff-div{width:1px;height:26px;background:var(--bd)}
+  .eff-btn{border:none;background:var(--azul);color:#fff;font-family:inherit;font-weight:700;font-size:11.5px;border-radius:8px;padding:8px 13px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .eff-btn:hover{background:var(--azul-d)}
+  .qchip{font-size:9px;font-weight:700;background:var(--verde-cl);color:var(--verde-d);padding:2px 6px;border-radius:5px}
+  @media (max-width:1080px){.effbar .eff-stat:nth-child(n+3){display:none}}
+
+  /* complexity badge + sort */
+  .cplx{font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .cplx .cdots{display:flex;gap:2px}.cplx .cd{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.3}.cplx .cd.on{opacity:1}
+  .cplx.baixa{background:var(--verde-cl);color:var(--verde-d)}
+  .cplx.media{background:var(--amarelo-cl);color:var(--amarelo)}
+  .cplx.alta{background:var(--vermelho-cl);color:var(--vermelho-d)}
+  .sortctl{display:flex;align-items:center;gap:8px;margin-left:auto}
+  .sortctl label{font-size:11px;color:var(--mute);font-weight:600}
+  .sortsel{font-family:inherit;font-size:11.5px;font-weight:700;color:var(--ink);border:1px solid var(--bd);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+
+  /* desempenho screen */
+  .perf{position:fixed;inset:0;background:var(--bg);z-index:60;display:none;flex-direction:column}
+  .perf.on{display:flex}
+  .perf-body{flex:1;overflow-y:auto;padding:22px}
+  .perf-wrap{max-width:980px;margin:0 auto}
+  .perf-note{background:var(--azul-cl);border-left:3px solid var(--azul);border-radius:0 9px 9px 0;padding:12px 15px;font-size:12.5px;color:var(--azul-d);line-height:1.5;margin-bottom:18px;display:flex;gap:10px}
+  .perf-note svg{width:18px;height:18px;flex:0 0 auto;margin-top:1px}
+  .pcards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+  .pcard{background:#fff;border:1px solid var(--bd);border-radius:13px;padding:16px 18px}
+  .pcard .pv{font-size:30px;font-weight:800;color:var(--azul-esc);line-height:1;font-variant-numeric:tabular-nums}
+  .pcard .pv.g{color:var(--verde)}
+  .pcard .pl{font-size:12px;color:var(--mute);font-weight:600;margin-top:6px}
+  .pcard .ps{font-size:10.5px;color:var(--mute2);margin-top:3px}
+  .panel{background:#fff;border:1px solid var(--bd);border-radius:13px;padding:17px 19px;margin-bottom:14px}
+  .panel-h{font-size:13px;font-weight:800;color:var(--ink);margin-bottom:14px}
+  .bars{display:flex;align-items:flex-end;gap:12px;height:130px;padding-top:10px}
+  .barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+  .barcol .bk{width:100%;max-width:46px;background:var(--azul);border-radius:6px 6px 0 0;transition:height .5s ease;position:relative}
+  .barcol .bk .bn{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:11px;font-weight:800;color:var(--azul-d)}
+  .barcol .bl{font-size:10.5px;color:var(--mute);font-weight:600}
+  .hbar-row{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+  .hbar-lab{width:120px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px}
+  .hbar-track{flex:1;height:22px;background:var(--bg);border-radius:6px;overflow:hidden}
+  .hbar-fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:10.5px;font-weight:800;color:#fff;transition:width .5s ease}
+  .team-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--bd2)}
+  .team-row:last-child{border:none}
+  .team-av{width:32px;height:32px;border-radius:50%;background:var(--azul-cl);color:var(--azul);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:0 0 auto}
+  .team-n{font-size:12.5px;font-weight:700;width:120px}
+  .team-track{flex:1;height:18px;background:var(--bg);border-radius:6px;overflow:hidden;display:flex}
+  .team-seg{height:100%}
+  .team-pct{font-size:11px;font-weight:700;color:var(--mute);width:120px;text-align:right}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:820px){.pcards{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}}
+
+  /* notify modal */
+  .modal-scrim{position:fixed;inset:0;background:rgba(7,29,65,.45);z-index:70;display:none;align-items:center;justify-content:center;padding:18px}
+  .modal-scrim.on{display:flex}
+  .modal{background:#fff;border-radius:16px;width:min(480px,100%);max-height:90vh;overflow-y:auto;box-shadow:0 30px 70px -20px #000a}
+  .modal-h{padding:18px 20px 14px;border-bottom:1px solid var(--bd2);display:flex;align-items:center;gap:11px}
+  .modal-h .mh-ic{width:38px;height:38px;border-radius:10px;background:var(--verde-cl);color:var(--verde);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .modal-h .mh-t{font-size:15px;font-weight:800}.modal-h .mh-s{font-size:11.5px;color:var(--mute);margin-top:2px}
+  .modal-b{padding:18px 20px}
+  .msg-prev{background:#e7f8ed;border:1px solid #b9e6c8;border-radius:12px;padding:14px;font-size:12.5px;line-height:1.5;color:#14492a;position:relative;margin-bottom:16px}
+  .msg-prev .wa{position:absolute;top:-9px;right:12px;background:#25D366;color:#fff;font-size:9px;font-weight:700;padding:2px 8px;border-radius:5px}
+  .channel{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--bd);border-radius:10px;margin-bottom:9px}
+  .ch-ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto}
+  .ch-ic.wa{background:#25D366}.ch-ic.em{background:var(--azul)}
+  .ch-b{flex:1;min-width:0}.ch-t{font-size:12.5px;font-weight:700}.ch-d{font-size:11px;color:var(--mute);margin-top:1px}
+  .ch-st{font-size:11px;font-weight:700;color:var(--verde-d);display:flex;align-items:center;gap:5px}
+  .modal-f{padding:0 20px 20px}
+
+  @media (max-width:760px){.tr{grid-template-columns:10px 1.4fr 90px 90px;}.tr .col-area,.tr .col-reason,.tr .col-cplx{display:none}.info-grid{grid-template-columns:1fr}.map-controls{width:180px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="ribbon">PROTÓTIPO CONCEITUAL · não é o sistema oficial · dados fictícios</div>
+  <div class="topbar">
+    <div class="tb-l"><span class="gov">gov<span>.br</span></span><span class="tb-div"></span>
+      <div class="tb-title">SICAR · Mesa de Análise<small>Triagem assistida · CAR Vivo</small></div></div>
+    <div class="tb-r">
+      <div class="effbar" id="effbar"></div>
+      <button class="eff-btn" onclick="window.__perf(true)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 14l4-4 3 3 5-6"/></svg>Meu desempenho</button>
+      <div class="who"><b>Ana — analista</b><small>INEA · Serra Fluminense</small></div><div class="av">A</div>
+    </div>
+  </div>
+
+  <div class="list-head">
+    <h1>Fila de análise — Bom Jardim e região</h1>
+    <span class="hint">A triagem por máquina já ordenou a fila. Clique para abrir o cadastro e ver o Geo.</span>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div style="padding:0 22px;display:flex;justify-content:flex-end">
+    <div class="sortctl"><label for="sortSel">Ordenar por</label>
+      <select class="sortsel" id="sortSel" onchange="window.__sort(this.value)">
+        <option value="dif-desc">Mais difíceis primeiro</option>
+        <option value="dif-asc">Mais fáceis primeiro</option>
+      </select></div>
+  </div>
+  <div class="table" id="table"></div>
+</div>
+
+<!-- FICHA -->
+<div class="ficha" id="ficha">
+  <div class="fc-top">
+    <button class="back" onclick="window.__back()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Fila</button>
+    <div><div class="fc-id" id="fcName">—</div><div class="fc-meta" id="fcMeta">—</div></div>
+    <div class="fc-status" id="fcStatus"></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="fc-body">
+    <div class="pane" id="geoPane">
+      <div id="map"></div>
+      <div class="map-controls">
+        <div class="mc-h">Camadas</div>
+        <div class="layer-row on" data-layer="produtor" onclick="window.__layer('produtor',this)"><span class="lr-sw" style="background:#FFCD07"></span><span class="lr-t">Limite do produtor</span><span class="toggle"></span></div>
+        <div class="layer-row on" data-layer="diverg" onclick="window.__layer('diverg',this)"><span class="lr-sw" style="background:#e0218a"></span><span class="lr-t">Divergência detectada</span><span class="toggle"></span></div>
+        <div class="layer-row" data-layer="app" onclick="window.__layer('app',this)"><span class="lr-sw" style="background:#7fb2e6"></span><span class="lr-t">APP / hidrografia</span><span class="toggle"></span></div>
+        <div class="layer-row" data-layer="reserva" onclick="window.__layer('reserva',this)"><span class="lr-sw" style="background:#2e8b46"></span><span class="lr-t">Reserva declarada</span><span class="toggle"></span></div>
+      </div>
+      <div class="map-legend">Imagem: <b>satélite atual</b> · linha amarela: <b>o que o produtor desenhou</b></div>
+      <div class="alert-flag" id="alertFlag" style="display:none">
+        <div class="af-t"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span id="afTitle">Divergência</span></div>
+        <div class="af-d" id="afDesc"></div>
+        <div class="af-conf" id="afConf"></div>
+      </div>
+    </div>
+    <div class="pane" id="idPane"></div>
+    <div class="pane" id="imovelPane"></div>
+    <div class="pane" id="docPane"></div>
+    <div class="pane" id="alertPane"></div>
+  </div>
+  <div class="decide" id="decide"></div>
+</div>
+
+<!-- MEU DESEMPENHO -->
+<div class="perf" id="perf">
+  <div class="fc-top">
+    <button class="back" onclick="window.__perf(false)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Voltar</button>
+    <div><div class="fc-id">Meu desempenho — Ana</div><div class="fc-meta">Visão compartilhada com a coordenação · semana atual</div></div>
+  </div>
+  <div class="perf-body"><div class="perf-wrap" id="perfWrap"></div></div>
+</div>
+
+<!-- MODAL NOTIFICAR -->
+<div class="modal-scrim" id="notifyScrim">
+  <div class="modal">
+    <div class="modal-h">
+      <div class="mh-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <div><div class="mh-t">Produtor notificado</div><div class="mh-s">Mensagem enviada nos dois canais</div></div>
+    </div>
+    <div class="modal-b">
+      <div class="msg-prev" id="msgPrev"><span class="wa">mensagem automática</span></div>
+      <div class="channel"><div class="ch-ic wa"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15l-1.4 5 5.1-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20zm4.4-6c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.8 1-.3.2-.5.1a6.5 6.5 0 01-3.2-2.8c-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5s-.5-1.3-.7-1.7-.4-.4-.5-.4h-.5a1 1 0 00-.7.3A3 3 0 006 8.9a5.2 5.2 0 001.1 2.7 11.9 11.9 0 004.6 4c2 .9 2.4.7 2.8.7a2.5 2.5 0 001.7-1.2 2 2 0 00.1-1.2c-.1-.1-.2-.2-.4-.3z"/></svg></div>
+        <div class="ch-b"><div class="ch-t">WhatsApp</div><div class="ch-d" id="waTo">+55 22 9****-**47</div></div>
+        <div class="ch-st"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>enviado</div></div>
+      <div class="channel"><div class="ch-ic em"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z" fill="none"/><path d="M22 6l-10 7L2 6"/></svg></div>
+        <div class="ch-b"><div class="ch-t">E-mail</div><div class="ch-d" id="emTo">p****047@email.com</div></div>
+        <div class="ch-st"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>enviado</div></div>
+      <div style="font-size:11px;color:var(--mute2);margin-top:8px;line-height:1.4">Os contatos vêm do cadastro do produtor ou do responsável técnico. O envio fica registrado no histórico do imóvel.</div>
+    </div>
+    <div class="modal-f"><button class="btn btn-ap" style="width:100%;justify-content:center" onclick="window.__notifyDone()">Concluir e voltar à fila</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="#7fe0a4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span id="toastTxt"></span></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+
+  // polígonos perto de Bom Jardim/RJ (substituíveis por dados reais do WFS)
+  const P_BASE=[[-22.2138,-42.2735],[-22.2131,-42.2695],[-22.2152,-42.2668],[-22.2185,-42.2679],[-22.2192,-42.2718],[-22.2168,-42.2745]];
+  const DIVERG=[[-22.2150,-42.2690],[-22.2158,-42.2680],[-22.2168,-42.2686],[-22.2164,-42.2700],[-22.2153,-42.2701]]; // mancha de supressão
+  const APPLINE=[[-22.2133,-42.2712],[-22.2150,-42.2705],[-22.2165,-42.2700],[-22.2180,-42.2702]];
+  const RESERVA=[[-22.2150,-42.2686],[-22.2167,-42.2681],[-22.2184,-42.2693],[-22.2173,-42.2704],[-22.2153,-42.2701]];
+
+  let CAD=[
+    {id:'RJ-3304-047', nome:'Sítio Cachoeira', area:'17,5 ha', mun:'Bom Jardim/RJ', titular:'Produtor fictício 047', pile:'vermelho',
+      statusTxt:'Supressão em APP', reason:'Satélite mostra solo exposto dentro de mata declarada.',
+      checks:{geo:1,overlap:1,rl:1,app:0}, diverg:{area:'0,42 ha',conf:93,where:'APP de nascente',y:'2022 → 2024'},
+      docs:[{n:'Matrícula do imóvel',s:'ok',ext:'Área: 17,4 ha · Titular: Produtor fictício 047',chk:'coerente com o declarado'},{n:'CCIR (INCRA)',s:'ok',ext:'Código bate com o SNCR associado',chk:'coerente'},{n:'CPF / identificação',s:'ok',ext:'Nome confere com a Receita',chk:'coerente'}],
+      alerts:[['alta','Supressão de vegetação em APP','0,42 ha de mata declarada aparecem como solo exposto na imagem de 2024.'],['media','APP de nascente incompleta','Faixa de 50 m não totalmente coberta pelo desenho.']]},
+    {id:'RJ-3304-052', nome:'Fazenda Recanto', area:'88,3 ha', mun:'Bom Jardim/RJ', titular:'Produtor fictício 052', pile:'vermelho',
+      statusTxt:'Sobreposição', reason:'Sobreposição de 1,1 ha com o CAR vizinho (RJ-3304-033).',
+      checks:{geo:1,overlap:0,rl:1,app:1}, diverg:null,
+      docs:[{n:'Documento de posse',s:'diverge',ext:'Área no documento: 80,0 ha · declarado: 88,3 ha',chk:'divergência de 8,3 ha — conferir'},{n:'CCIR (INCRA)',s:'ok',ext:'Código confere',chk:'coerente'},{n:'CPF / identificação',s:'ok',ext:'Nome confere com a Receita',chk:'coerente'}],
+      alerts:[['alta','Sobreposição com imóvel vizinho','1,1 ha sobre o CAR RJ-3304-033. Sobreposições não são aceitas nesta fase.']]},
+    {id:'RJ-3304-009', nome:'Sítio Três Pinheiros', area:'21,7 ha', mun:'Bom Jardim/RJ', titular:'Produtor fictício 009', pile:'amarelo',
+      statusTxt:'Pendência simples', reason:'Sede do imóvel não informada.',
+      checks:{geo:1,overlap:1,rl:1,app:1}, diverg:null,
+      docs:[{n:'Matrícula do imóvel',s:'ok',ext:'Área: 21,6 ha · confere',chk:'coerente'},{n:'CCIR (INCRA)',s:'falta',ext:'Não anexado e sem associação ao SNCR',chk:'volta ao produtor — não trava o envio'},{n:'CPF / identificação',s:'ok',ext:'Nome confere com a Receita',chk:'coerente'}],
+      alerts:[['media','Sede do imóvel não informada','Campo obrigatório ausente — pode voltar ao produtor sem análise.']]},
+    {id:'RJ-3304-018', nome:'Sítio Boa Vista', area:'14,2 ha', mun:'Bom Jardim/RJ', titular:'Produtor fictício 018', pile:'verde',
+      statusTxt:'Pronto para validar', reason:'Geometria limpa, RL e APP em dia.',
+      checks:{geo:1,overlap:1,rl:1,app:1}, diverg:null,
+      docs:[{n:'Matrícula do imóvel',s:'ok',ext:'Área: 14,2 ha · confere',chk:'coerente'},{n:'CCIR (INCRA)',s:'ok',ext:'Código confere',chk:'coerente'},{n:'CPF / identificação',s:'ok',ext:'Nome confere',chk:'coerente'}], alerts:[]},
+    {id:'RJ-3304-026', nome:'Fazenda Santa Clara', area:'46,8 ha', mun:'Bom Jardim/RJ', titular:'Produtor fictício 026', pile:'verde',
+      statusTxt:'Pronto para validar', reason:'Sem pendências. Excedente de mata acima do mínimo.',
+      checks:{geo:1,overlap:1,rl:1,app:1}, diverg:null,
+      docs:[{n:'Matrícula do imóvel',s:'ok',ext:'Área: 46,8 ha · confere',chk:'coerente'},{n:'CCIR (INCRA)',s:'ok',ext:'Código confere',chk:'coerente'},{n:'CPF / identificação',s:'ok',ext:'Nome confere',chk:'coerente'}], alerts:[]},
+  ];
+  // complexidade e contatos derivados
+  const CMAP={verde:['baixa',1],amarelo:['media',2],vermelho:['alta',4]};
+  CAD.forEach(c=>{ const m=CMAP[c.pile]; c.cname=m[0]; c.peso=m[1];
+    const n=c.id.slice(-3); c.fone='+55 22 9****-**'+n.slice(-2); c.email='p****'+n+'@email.com'; });
+
+  let decided=0, filter='todos', sortBy='dif-desc', cur=null, geoMap=null, layers={}, pendingNotify=null;
+  // eficiência (já havia trabalho feito hoje)
+  const QUAL=0.97; let doneToday=11, pesoToday=29; const META_PESO=46;
+
+  const STAT={verde:['s-verde','Pronto para validar'],amarelo:['s-amarelo','Pendência simples'],vermelho:['s-vermelho','Análise humana']};
+
+  function renderFilters(){
+    const counts={todos:CAD.length,verde:0,amarelo:0,vermelho:0};
+    CAD.forEach(c=>counts[c.pile]++);
+    const defs=[['todos','Todos','#5d6b7a'],['vermelho','Análise humana','#E52207'],['amarelo','Pendência simples','#c79100'],['verde','Pronto','#168821']];
+    $('filters').innerHTML=defs.map(d=>`<div class="fchip ${filter===d[0]?'on':''}" onclick="window.__filter('${d[0]}')">${d[0]!=='todos'?`<span class="d" style="background:${d[2]}"></span>`:''}${d[1]} <span class="n">${counts[d[0]]}</span></div>`).join('');
+  }
+
+  function statusHtml(c){const s=STAT[c.pile];return `<span class="status ${s[0]}">${c.pile==='vermelho'?'● ':''}${c.statusTxt}</span>`;}
+
+  function cplxBadge(c){
+    const lv=c.peso===1?1:(c.peso===2?2:3);
+    const dots=[1,2,3].map(i=>`<span class="cd ${i<=lv?'on':''}"></span>`).join('');
+    const lbl=c.cname==='baixa'?'Fácil':(c.cname==='media'?'Média':'Difícil');
+    return `<span class="cplx ${c.cname}"><span class="cdots">${dots}</span>${lbl}</span>`;
+  }
+  function renderEffbar(){
+    const idx=Math.min(100,Math.round(pesoToday/META_PESO*100*QUAL));
+    $('effbar').innerHTML=`
+      <div class="eff-stat"><span class="ev">${doneToday}</span><span class="el">Analisados hoje</span></div>
+      <div class="eff-div"></div>
+      <div class="eff-stat"><span class="ev">7,4<span style="font-size:10px">min</span></span><span class="el">Tempo médio</span></div>
+      <div class="eff-div"></div>
+      <div class="eff-stat"><span class="ev idx">${idx}</span><span class="el">Índice <span class="qchip">qual. 97%</span></span></div>`;
+  }
+  function renderTable(){
+    let rows=CAD.filter(c=>filter==='todos'||c.pile===filter);
+    rows.sort((a,b)=> sortBy==='dif-desc' ? b.peso-a.peso : a.peso-b.peso);
+    let html=`<div class="tr h"><span></span><span>Imóvel</span><span class="col-area">Município</span><span>Área</span><span class="col-cplx">Complexidade</span><span class="col-reason">Resultado da triagem</span><span></span></div>`;
+    html+=rows.map(c=>`<div class="tr" onclick="window.__open('${c.id}')">
+      <span class="bar v-${c.pile}"></span>
+      <div><div class="t-name">${c.nome}</div><div class="t-id">${c.id} · ${c.titular}</div></div>
+      <div class="t-sub col-area">${c.mun}</div>
+      <div class="t-sub">${c.area}</div>
+      <div class="col-cplx">${cplxBadge(c)}</div>
+      <div class="col-reason"><div style="margin-bottom:4px">${statusHtml(c)}</div><div class="t-reason">${c.reason}</div></div>
+      <div class="t-open">Abrir<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></div>
+    </div>`).join('');
+    if(!rows.length) html+='<div style="padding:26px;text-align:center;color:var(--mute2);font-style:italic">Nenhum cadastro nesta pilha 🎉</div>';
+    $('table').innerHTML=html;
+    renderFilters(); renderEffbar();
+  }
+
+  // ===== FICHA =====
+  const TABS=[['geo','Geo'],['id','Identificação'],['imovel','Imóvel'],['doc','Documentação'],['alert','Alertas']];
+  function openFicha(id){
+    const c=CAD.find(x=>x.id===id); if(!c)return; cur=c;
+    $('fcName').textContent=c.nome;
+    $('fcMeta').textContent=`${c.id} · ${c.area} · ${c.mun}`;
+    $('fcStatus').innerHTML=statusHtml(c);
+    const nAlert=c.alerts.length;
+    $('tabs').innerHTML=TABS.map((t,i)=>`<button class="tab ${i===0?'on':''}" onclick="window.__tab('${t[0]}')">${t[1]}${t[0]==='alert'&&nAlert?`<span class="badge">${nAlert}</span>`:''}</button>`).join('');
+    // panes
+    buildId(c); buildImovel(c); buildDoc(c); buildAlert(c);
+    showPane('geo');
+    $('ficha').classList.add('on');
+    $('decide').innerHTML = c.pile==='verde'
+      ? `<span class="di"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--verde)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Conferência automática sem pendências.</span><button class="btn btn-ap" onclick="window.__decide('validado')"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Validar cadastro</button>`
+      : `<span class="di">A máquina apontou. A decisão é sua.</span><button class="btn btn-fwd" onclick="window.__decide('campo')">Encaminhar</button><button class="btn btn-not" onclick="window.__decide('notificado')"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>Notificar produtor</button><button class="btn btn-ap" onclick="window.__decide('validado')"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Validar</button>`;
+    setTimeout(()=>initMap(c),80);
+  }
+
+  function buildId(c){$('idPane').innerHTML=`<div class="info-wrap">
+    <div class="sec-l">Identificação do titular</div>
+    <div class="info-grid">
+      <div class="info-card"><div class="ic-l">Titular declarado</div><div class="ic-v">${c.titular}</div></div>
+      <div class="info-card"><div class="ic-l">CPF</div><div class="ic-v">***.***.***-**</div></div>
+      <div class="info-card"><div class="ic-l">Condição</div><div class="ic-v">Proprietário</div></div>
+      <div class="info-card"><div class="ic-l">Representante</div><div class="ic-v">Não informado</div></div>
+    </div></div>`;}
+  function buildImovel(c){$('imovelPane').innerHTML=`<div class="info-wrap">
+    <div class="sec-l">Dados do imóvel</div>
+    <div class="info-grid">
+      <div class="info-card"><div class="ic-l">Nome do imóvel</div><div class="ic-v">${c.nome}</div></div>
+      <div class="info-card"><div class="ic-l">Município / UF</div><div class="ic-v">${c.mun}</div></div>
+      <div class="info-card"><div class="ic-l">Área declarada</div><div class="ic-v">${c.area}</div></div>
+      <div class="info-card"><div class="ic-l">Módulos fiscais</div><div class="ic-v">${(parseFloat(c.area)/16).toFixed(1)} MF</div></div>
+      <div class="info-card full"><div class="ic-l">Associação SNCR / SIGEF</div><div class="ic-v">Associado · INCRA</div></div>
+    </div></div>`;}
+  function buildDoc(c){
+    const meta={ok:['var(--verde)','var(--verde-cl)','var(--verde-d)','Conferido por IA','✓'],
+                diverge:['var(--vermelho)','var(--vermelho-cl)','var(--vermelho-d)','Divergência','!'],
+                falta:['var(--amarelo)','var(--amarelo-cl)','var(--amarelo)','Faltando','—']};
+    const rows=c.docs.map(d=>{const m=meta[d.s];
+      return `<div style="display:flex;gap:12px;padding:13px 0;border-bottom:1px solid var(--bd2);align-items:flex-start">
+        <span class="doc-ic" style="background:${m[1]};color:${m[2]}">${m[4]}</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:700">${d.n}</div>
+          <div style="font-size:11.5px;color:var(--mute);margin-top:3px">${d.ext}</div>
+          <div style="font-size:11px;color:${m[2]};font-weight:700;margin-top:5px">${d.s==='ok'?'IA conferiu — ':''}${d.chk}</div>
+        </div>
+        <span style="font-size:10.5px;font-weight:700;color:#fff;background:${m[0]};border-radius:6px;padding:4px 9px;white-space:nowrap">${m[3]}</span>
+      </div>`;}).join('');
+    const falta=c.docs.some(d=>d.s==='falta');
+    const diverge=c.docs.some(d=>d.s==='diverge');
+    $('docPane').innerHTML=`<div class="info-wrap">
+      <div class="sec-l">Documentação — conferência por IA <span class="tagai" style="font-size:8.5px;background:#ede4fb;color:#8b2fc9;padding:2px 6px;border-radius:4px;letter-spacing:.04em">leitura assistida</span></div>
+      <div class="perf-note" style="margin-bottom:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01" stroke-linecap="round"/></svg>
+        <span>A IA <b>lê</b> cada documento e <b>confere a coerência</b> com o que foi declarado (nome, área, código). Ela <b>não atesta autenticidade jurídica</b> — isso continua com o cartório e o analista.</span></div>
+      <div class="info-card full" style="padding:4px 16px">${rows}</div>
+      ${falta?`<div class="alert-item media" style="margin-top:13px"><div class="ai-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div><div><div class="ai-t">Documento obrigatório faltando</div><div class="ai-d">Vira pendência simples e volta ao produtor pra anexar. <b>Não trava o envio</b> — o cadastro segue, e a validação fica condicionada ao complemento.</div></div></div>`:''}
+      ${diverge?`<div class="alert-item alta" style="margin-top:13px"><div class="ai-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div><div><div class="ai-t">Divergência entre documento e declaração</div><div class="ai-d">A IA apontou diferença de área entre o documento e o que foi declarado. Requer conferência do analista.</div></div></div>`:''}
+    </div>`;}
+  function buildAlert(c){$('alertPane').innerHTML=`<div class="info-wrap"><div class="sec-l">Alertas e pendências</div>${c.alerts.length?c.alerts.map(a=>`<div class="alert-item ${a[0]}"><div class="ai-ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div><div><div class="ai-t">${a[1]}</div><div class="ai-d">${a[2]}</div></div></div>`).join(''):'<div class="info-card full" style="text-align:center;color:var(--mute);font-style:italic">Nenhum alerta. Cadastro pronto para validação.</div>'}</div>`;}
+
+  function showPane(key){
+    TABS.forEach(t=>{const p=$( (t[0]==='geo'?'geoPane':t[0]+'Pane') ); if(p)p.classList.toggle('on',t[0]===key);});
+    document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('on',TABS[i][0]===key));
+    if(key==='geo'&&geoMap) setTimeout(()=>geoMap.invalidateSize(),60);
+  }
+
+  function initMap(c){
+    if(geoMap){geoMap.remove();geoMap=null;}
+    layers={};
+    geoMap=L.map('map',{zoomControl:true,attributionControl:true}).setView([-22.2163,-42.2706],16);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagem © Esri'}).addTo(geoMap);
+    // limite do produtor (amarelo) — sempre visível por padrão
+    layers.produtor=L.polygon(P_BASE,{color:'#FFCD07',weight:3,fill:true,fillColor:'#FFCD07',fillOpacity:.06}).addTo(geoMap);
+    const verts=L.layerGroup(P_BASE.map(p=>L.marker(p,{icon:L.divIcon({className:'',html:'<div class="leaflet-prod-vertex" style="width:13px;height:13px"></div>',iconSize:[13,13],iconAnchor:[6,6]})}))).addTo(geoMap);
+    layers.produtorV=verts;
+    // divergência (magenta) — só se houver
+    if(c.diverg){
+      layers.diverg=L.polygon(DIVERG,{color:'#e0218a',weight:3,dashArray:'7 4',fillColor:'#e0218a',fillOpacity:.25}).addTo(geoMap);
+      $('alertFlag').style.display='block';
+      $('afTitle').textContent='Divergência detectada · deep learning';
+      $('afDesc').textContent=`${c.diverg.area} declarados como mata aparecem como solo exposto na imagem ${c.diverg.y}, em ${c.diverg.where}.`;
+      $('afConf').textContent=`confiança do modelo ${c.diverg.conf}%`;
+    } else { $('alertFlag').style.display='none'; }
+    // APP + reserva (off por padrão)
+    layers.app=L.layerGroup([L.polyline(APPLINE,{color:'#2f7fd0',weight:3}),L.polyline(APPLINE,{color:'#7fb2e6',weight:16,opacity:.3})]);
+    layers.reserva=L.polygon(RESERVA,{color:'#1e6b34',weight:1,fillColor:'#2e8b46',fillOpacity:.4});
+    geoMap.fitBounds(layers.produtor.getBounds(),{padding:[60,60]});
+    setTimeout(()=>geoMap.invalidateSize(),120);
+  }
+
+  window.__filter=k=>{filter=k;renderTable();};
+  window.__sort=v=>{sortBy=v;renderTable();};
+  window.__open=openFicha;
+  window.__back=()=>{$('ficha').classList.remove('on'); if(geoMap){geoMap.remove();geoMap=null;}};
+  window.__tab=showPane;
+  window.__layer=(key,el)=>{
+    const on=!el.classList.contains('on'); el.classList.toggle('on',on);
+    const grp = key==='produtor' ? ['produtor','produtorV'] : [key];
+    grp.forEach(k=>{const l=layers[k]; if(!l)return; if(on){if(!geoMap.hasLayer(l))l.addTo(geoMap);}else{if(geoMap.hasLayer(l))geoMap.removeLayer(l);}});
+  };
+
+  function applyEff(c){ doneToday++; pesoToday+=c.peso; }
+  window.__decide=how=>{
+    if(how==='notificado'){ openNotify(cur); return; }
+    applyEff(cur);
+    CAD=CAD.filter(c=>c.id!==cur.id); decided++;
+    const msg={validado:'Cadastro validado ✓',campo:'Encaminhado para vistoria de campo'}[how];
+    window.__back(); renderTable(); toast(msg);
+  };
+
+  // ---- notificação WhatsApp + e-mail ----
+  function openNotify(c){
+    pendingNotify=c;
+    const primeiro = c.alerts[0] ? c.alerts[0][1].toLowerCase() : 'uma pendência no seu cadastro';
+    const msg = `Olá! Aqui é do órgão ambiental (análise do CAR). Identificamos ${primeiro} no imóvel ${c.nome} (${c.id}). Para regularizar, acesse o SICAR e faça a retificação, ou responda esta mensagem para orientação. Prazo: 30 dias.`;
+    $('msgPrev').innerHTML = `<span class="wa">mensagem automática</span>${msg}`;
+    $('waTo').textContent = c.fone;
+    $('emTo').textContent = c.email;
+    $('notifyScrim').classList.add('on');
+  }
+  window.__notifyDone=()=>{
+    $('notifyScrim').classList.remove('on');
+    if(pendingNotify){ applyEff(pendingNotify); CAD=CAD.filter(c=>c.id!==pendingNotify.id); decided++; pendingNotify=null; }
+    window.__back(); renderTable(); toast('Produtor notificado · WhatsApp + e-mail ✓');
+  };
+
+  // ---- Meu desempenho ----
+  window.__perf=(show)=>{ if(show) buildPerf(); $('perf').classList.toggle('on',show); };
+  function buildPerf(){
+    const idx=Math.min(100,Math.round(pesoToday/META_PESO*100*QUAL));
+    const dias=[['Seg',62],['Ter',71],['Qua',58],['Qui',80],['Sex',idx]];
+    const maxd=Math.max(...dias.map(d=>d[1]));
+    const tempo=[['Fácil (verde)','#168821',4.1,30],['Média (amarelo)','#c79100',7.8,58],['Difícil (vermelho)','#E52207',13.5,100]];
+    const mix=[['Fácil','#168821',34],['Média','#c79100',29],['Difícil','#E52207',37]];
+    const team=[['Você',38,true],['Média da equipe',31,false],['Meta de equilíbrio',33,false]]; // % de casos difíceis
+    $('perfWrap').innerHTML=`
+      <div class="perf-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01" stroke-linecap="round"/></svg>
+        <span>O índice <b>pondera complexidade e qualidade</b> — casos difíceis valem mais, e velocidade pura nunca aumenta a nota. Os casos difíceis são <b>distribuídos igualmente</b> entre os analistas.</span></div>
+      <div class="pcards">
+        <div class="pcard"><div class="pv g">${idx}</div><div class="pl">Índice de eficiência</div><div class="ps">ponderado · qualidade 97%</div></div>
+        <div class="pcard"><div class="pv">${doneToday}</div><div class="pl">Cadastros hoje</div><div class="ps">${pesoToday} pontos de complexidade</div></div>
+        <div class="pcard"><div class="pv">7,4<span style="font-size:14px"> min</span></div><div class="pl">Tempo médio</div><div class="ps">média da equipe: 8,1 min</div></div>
+      </div>
+      <div class="panel"><div class="panel-h">Eficiência por dia</div>
+        <div class="bars">${dias.map(d=>`<div class="barcol"><div class="bk" style="height:${d[1]/maxd*100}%"><span class="bn">${d[1]}</span></div><span class="bl">${d[0]}</span></div>`).join('')}</div></div>
+      <div class="two-col">
+        <div class="panel"><div class="panel-h">Tempo médio por complexidade</div>
+          ${tempo.map(t=>`<div class="hbar-row"><div class="hbar-lab"><span class="lr-sw" style="background:${t[1]};width:10px;height:10px;border-radius:3px"></span>${t[0]}</div><div class="hbar-track"><div class="hbar-fill" style="width:${t[3]}%;background:${t[1]}">${t[2]} min</div></div></div>`).join('')}
+          <div style="font-size:11px;color:var(--mute2);margin-top:6px">Levar mais tempo num caso difícil é esperado — e não reduz seu índice.</div></div>
+        <div class="panel"><div class="panel-h">Mix de complexidade recebido</div>
+          <div style="display:flex;height:26px;border-radius:7px;overflow:hidden;margin-bottom:12px">${mix.map(m=>`<div style="width:${m[2]}%;background:${m[1]}"></div>`).join('')}</div>
+          ${mix.map(m=>`<div class="hbar-row" style="margin-bottom:7px"><div class="hbar-lab"><span class="lr-sw" style="background:${m[1]};width:10px;height:10px;border-radius:3px"></span>${m[0]}</div><div style="font-weight:800;font-size:13px;color:var(--ink)">${m[2]}%</div></div>`).join('')}
+          <div style="font-size:11px;color:var(--mute2);margin-top:4px">Você recebe sua parcela justa de casos difíceis.</div></div>
+      </div>
+      <div class="panel"><div class="panel-h">Sua carga de casos difíceis × a equipe — equilíbrio</div>
+        ${team.map(t=>`<div class="team-row"><div class="team-av" style="${t[2]?'':'background:var(--bg);color:var(--mute2)'}">${t[2]?'V':'≈'}</div><div class="team-n" style="${t[2]?'font-weight:800':''}">${t[0]}</div><div class="team-track"><div class="team-seg" style="width:${t[1]}%;background:${t[2]?'var(--vermelho)':'var(--mute2)'}"></div><div class="team-seg" style="width:${100-t[1]}%;background:var(--bd)"></div></div><div class="team-pct">${t[1]}% difíceis</div></div>`).join('')}
+        <div style="font-size:11.5px;color:var(--mute);margin-top:10px">O sistema distribui os cadastros de alta complexidade de forma equilibrada. Aqui você vê só a sua carga comparada à média — sem expor colegas individualmente.</div></div>`;
+  }
+
+  function toast(m){const t=$('toast');$('toastTxt').textContent=m;t.classList.add('on');clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('on'),2800);}
+
+  renderTable();
+})();
+</script>
+</body>
+</html>

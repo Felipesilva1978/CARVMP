@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAR Vivo — Mesa de Análise + Produtor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --azul:#1351B4;--azul-d:#0c326f;--azul-esc:#071d41;--azul-cl:#dbe8fb;
+    --verde:#1F9E57;--verde-d:#14723e;--verde-cl:#e6f4ec;--verdel:#4BD68A;
+    --amarelo:#FFCD07;--amarelo-d:#C79100;--amarelo-cl:#fff7df;
+    --vermelho:#E52207;--vermelho-cl:#fdeceb;--vermelho-d:#b81b06;
+    --wa:#25D366;--wa-bg:#E5DDD5;--wa-head:#075E54;
+    --bg:#0d1b2a;--ink:#1b2733;--mute:#5d6b7a;--mute2:#8a97a6;--bd:#dce3ec;--bd2:#eef2f7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Raleway',system-ui,sans-serif;background:
+    radial-gradient(1200px 600px at 18% -10%, #14304d 0, transparent 60%),
+    radial-gradient(900px 500px at 100% 110%, #103b2a 0, transparent 55%),var(--bg);
+    color:#fff;min-height:100vh;padding:16px}
+  .stage{max-width:1380px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px}
+  .logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--verde),var(--verde-d));display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px -6px rgba(31,158,87,.6)}
+  .logo svg{width:22px;height:22px}
+  .brand h1{font-size:19px;font-weight:800;letter-spacing:-.02em}
+  .brand h1 span{color:var(--verdel)}
+  .brand p{font-size:11px;color:#9fb0c4;font-weight:500;margin-top:1px}
+  .ribbon{font-size:10px;font-weight:700;color:#0c1f17;background:var(--amarelo);border-radius:7px;padding:6px 11px}
+  .flowbar{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+  .fstep{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#7d8ea3;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:6px 12px;border-radius:20px;transition:.3s}
+  .fstep.on{color:#fff;background:rgba(31,158,87,.22);border-color:var(--verdel)}
+  .fstep .fn{width:17px;height:17px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:9.5px}
+  .fstep.on .fn{background:var(--verde)}
+  .farrow{color:#46586d;font-size:12px}
+
+  .split{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+  @media (max-width:1120px){.split{grid-template-columns:1fr}}
+
+  /* ===== MESA ===== */
+  .mesa{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 28px 56px -24px rgba(0,0,0,.6);color:var(--ink)}
+  .m-bar{height:50px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+  .m-bar .l{display:flex;align-items:center;gap:9px}
+  .govbr{font-weight:800;font-size:15px;color:var(--azul)}.govbr i{color:var(--verde);font-style:normal}
+  .m-div{width:1px;height:18px;background:var(--bd)}
+  .m-ttl{font-size:12px;font-weight:700}.m-ttl small{display:block;font-size:9.5px;color:var(--mute2);font-weight:500}
+  .m-who{display:flex;align-items:center;gap:8px;font-size:11px}
+  .m-who .av{width:28px;height:28px;border-radius:50%;background:var(--azul-cl);color:var(--azul);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px}
+
+  /* eficiência */
+  .eff{display:flex;gap:10px;padding:12px 16px;background:#f7f9fc;border-bottom:1px solid var(--bd)}
+  .eff-card{flex:1;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:9px 12px}
+  .eff-card .el{font-size:9.5px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.03em;display:flex;align-items:center;gap:5px}
+  .eff-card .ev{font-size:20px;font-weight:800;margin-top:2px;color:var(--ink)}
+  .eff-card .ev small{font-size:11px;color:var(--mute);font-weight:600}
+  .eff-card .bar{height:5px;border-radius:3px;background:#eef2f7;margin-top:7px;overflow:hidden}
+  .eff-card .bar span{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--verde),var(--verdel))}
+  .eff-card.you .ev{color:var(--verde-d)}
+
+  .mesa-body{display:grid;grid-template-columns:300px 1fr;min-height:520px}
+  @media (max-width:680px){.mesa-body{grid-template-columns:1fr}}
+
+  /* fila */
+  .queue{border-right:1px solid var(--bd);background:#fbfcfe;overflow-y:auto;max-height:560px}
+  .q-h{padding:11px 14px;font-size:11px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--bd2);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fbfcfe;z-index:2}
+  .q-h .ord{font-size:9.5px;font-weight:600;color:var(--mute2);text-transform:none;letter-spacing:0}
+  .qi{padding:11px 14px;border-bottom:1px solid var(--bd2);cursor:pointer;transition:.15s;position:relative}
+  .qi:hover{background:#f1f5fb}
+  .qi.active{background:var(--azul-cl)}
+  .qi.active:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--azul)}
+  .qi-top{display:flex;align-items:center;gap:8px}
+  .qi-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+  .qi-dot.red{background:var(--vermelho)}.qi-dot.amber{background:var(--amarelo)}.qi-dot.green{background:var(--verde)}
+  .qi-nm{font-size:13px;font-weight:700;flex:1}
+  .qi-meta{font-size:10.5px;color:var(--mute);margin-top:3px;margin-left:17px}
+  .qi-tags{display:flex;gap:5px;margin-top:6px;margin-left:17px;flex-wrap:wrap}
+  .tag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:11px}
+  .tag.dif{background:#fde8e6;color:var(--vermelho-d)}
+  .tag.med{background:var(--amarelo-cl);color:var(--amarelo-d)}
+  .tag.easy{background:var(--verde-cl);color:var(--verde-d)}
+  .tag.prio{background:var(--verde);color:#fff;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(31,158,87,.5)}50%{box-shadow:0 0 0 5px rgba(31,158,87,0)}}
+  .qi.new{animation:slidein .5s cubic-bezier(.2,1.2,.4,1)}
+  @keyframes slidein{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+
+  /* ficha */
+  .ficha{padding:16px;overflow-y:auto;max-height:560px}
+  .f-head{display:flex;align-items:center;gap:12px;padding-bottom:13px;border-bottom:1px solid var(--bd2)}
+  .f-flag{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:#fff}
+  .f-flag.red{background:var(--vermelho)}.f-flag.green{background:var(--verde)}
+  .f-flag svg{width:21px;height:21px}
+  .f-nm{font-size:16px;font-weight:800}
+  .f-mt{font-size:11px;color:var(--mute);margin-top:1px}
+  .f-badge{margin-left:auto;font-size:10.5px;font-weight:700;border-radius:20px;padding:5px 11px;white-space:nowrap}
+  .f-badge.red{color:var(--vermelho-d);background:#fff;border:1px solid #f3c6c0}
+  .f-badge.green{color:var(--verde-d);background:var(--verde-cl);border:1px solid #bce6cd}
+
+  .pend-row{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--bd2)}
+  .pend-ic{width:28px;height:28px;border-radius:8px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+  .pend-ic.bad{background:var(--vermelho-cl);color:var(--vermelho)}
+  .pend-ic.ok{background:var(--verde-cl);color:var(--verde-d)}
+  .pend-t{font-size:12.5px;font-weight:700}
+  .pend-t small{display:block;font-weight:500;color:var(--mute);font-size:11px;margin-top:2px}
+
+  .ai-box{margin-top:14px;background:#f3e8fd;border:1px solid #e2cdf5;border-radius:11px;padding:12px}
+  .ai-h{font-size:9.5px;font-weight:700;color:#8b2fc9;letter-spacing:.03em;display:flex;align-items:center;gap:6px;margin-bottom:7px}
+  .ai-h svg{width:12px;height:12px}
+  .ai-box textarea{width:100%;border:1px solid #d9c3ee;border-radius:8px;background:#fff;font-family:'Inter',sans-serif;font-size:12px;color:#3a2150;line-height:1.5;padding:9px;resize:vertical;min-height:80px}
+  .ai-hint{font-size:10px;color:#9a6fc0;margin-top:6px}
+
+  .channels{display:flex;gap:8px;margin-top:12px}
+  .ch{flex:1;display:flex;align-items:center;gap:7px;border:1px solid var(--bd);border-radius:9px;padding:8px 10px;cursor:pointer;transition:.15s;user-select:none}
+  .ch.on{border-color:var(--verde);background:var(--verde-cl)}
+  .ch .cic{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto}
+  .ch .cic.wa{background:var(--wa)}.ch .cic.em{background:var(--azul)}
+  .ch .cnm{font-size:11.5px;font-weight:700}.ch .cd{font-size:9.5px;color:var(--mute)}
+  .ch .chk{margin-left:auto;width:17px;height:17px;border-radius:50%;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center}
+  .ch.on .chk{background:var(--verde);border-color:var(--verde)}
+  .ch.on .chk svg{width:10px;height:10px}
+
+  .send{width:100%;margin-top:13px;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--verde),var(--verde-d));border-radius:11px;padding:13px;display:flex;align-items:center;justify-content:center;gap:9px;transition:.15s;box-shadow:0 10px 24px -10px rgba(31,158,87,.7)}
+  .send:hover{transform:translateY(-1px)}.send:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .send svg{width:17px;height:17px}
+  .sent-note{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--verde-d);font-weight:700;margin-top:11px;opacity:0;transition:.3s}
+  .sent-note.on{opacity:1}.sent-note svg{width:15px;height:15px}
+  .legal{font-size:10px;color:var(--mute2);margin-top:13px;line-height:1.4}
+
+  /* ===== PRODUTOR (painel menor) ===== */
+  .phone-wrap{position:sticky;top:16px}
+  .p-label{font-size:11px;font-weight:700;color:#9fb0c4;text-align:center;margin-bottom:9px;display:flex;align-items:center;justify-content:center;gap:7px}
+  .p-label .dot{width:7px;height:7px;border-radius:50%;background:var(--verdel)}
+  .phone{width:340px;max-width:100%;height:640px;background:#111;border-radius:38px;padding:11px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),inset 0 0 0 2px #2a2a2a;position:relative}
+  .notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:130px;height:22px;background:#111;border-radius:0 0 16px 16px;z-index:20}
+  .screen{width:100%;height:100%;background:#fff;border-radius:28px;overflow:hidden;position:relative}
+  .statusbar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:11px;font-weight:700;color:#fff;position:absolute;top:0;left:0;right:0;z-index:10}
+  .scr{position:absolute;inset:0;display:none;flex-direction:column}
+  .scr.on{display:flex}
+  #scrWa{background:var(--wa-bg)}
+  .wa-head{background:var(--wa-head);padding:34px 13px 11px;display:flex;align-items:center;gap:10px;color:#fff}
+  .wa-head .back{font-size:18px}
+  .wa-head .wav{width:34px;height:34px;border-radius:50%;background:var(--verde);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .wa-head .wav svg{width:18px;height:18px}
+  .wa-head .wn{font-size:13px;font-weight:700}.wa-head .ws{font-size:10px;opacity:.8}
+  .wa-body{flex:1;overflow-y:auto;padding:14px 11px;display:flex;flex-direction:column;gap:8px}
+  .wa-empty{margin:auto;text-align:center;color:#667781;font-size:11.5px;background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 2px #0001;max-width:220px}
+  .bubble{align-self:flex-start;background:#fff;border-radius:3px 10px 10px 10px;padding:8px 10px 6px;max-width:88%;box-shadow:0 1px 1px rgba(0,0,0,.13);animation:pop .35s cubic-bezier(.2,1.2,.4,1)}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+  .bubble .sender{font-size:9.5px;font-weight:700;color:var(--wa-head);margin-bottom:3px}
+  .bubble .bt{font-size:12px;color:#111b21;line-height:1.45;font-family:'Inter',sans-serif}
+  .bubble .cta{display:block;margin-top:8px;text-align:center;background:var(--verde);color:#fff;font-weight:700;font-size:12px;border-radius:8px;padding:9px;cursor:pointer}
+  .bubble .time{font-size:9px;color:#8a9aa3;text-align:right;margin-top:3px}
+  #scrApp{background:#f4f7f4}
+  .app-head{background:linear-gradient(135deg,var(--verde),var(--verde-d));padding:36px 16px 14px;color:#fff;position:relative}
+  .app-head .ah-b{font-size:10px;opacity:.85}
+  .app-head .ah-t{font-size:16px;font-weight:800;margin-top:3px}
+  .app-head .pill{position:absolute;top:38px;right:14px;background:rgba(255,255,255,.2);font-size:9px;font-weight:700;padding:3px 8px;border-radius:20px}
+  .app-body{flex:1;overflow-y:auto;padding:14px 13px}
+  .card{background:#fff;border:1px solid #e4eae4;border-radius:13px;padding:13px;margin-bottom:11px;box-shadow:0 4px 12px -8px rgba(0,0,0,.15)}
+  .card .ct{font-size:13px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:7px;margin-bottom:7px}
+  .card .ct svg{width:16px;height:16px}
+  .legenda{background:var(--amarelo-cl);border:1px solid #f0d98a;border-radius:10px;padding:11px;font-family:'Inter',sans-serif;font-size:12px;color:#6f5410;line-height:1.5;font-style:italic}
+  .compare{display:flex;gap:9px;margin-top:11px}
+  .cbox{flex:1;border-radius:9px;padding:9px;text-align:center}
+  .cbox.now{background:var(--vermelho-cl)}.cbox.need{background:var(--verde-cl)}
+  .cbox .cl{font-size:9px;font-weight:700;text-transform:uppercase;color:var(--mute)}
+  .cbox .cv{font-size:19px;font-weight:800;margin-top:2px}
+  .cbox.now .cv{color:var(--vermelho-d)}.cbox.need .cv{color:var(--verde-d)}
+  .step{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eef2ee}
+  .step:last-child{border:none}
+  .step .sn{width:24px;height:24px;border-radius:50%;background:var(--verde-cl);color:var(--verde-d);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;flex:0 0 auto}
+  .step .stt{font-size:11.5px;font-weight:600;color:var(--ink)}
+  .app-cta{padding:11px 13px;border-top:1px solid #e4eae4;background:#fff}
+  .app-cta .why{font-size:10px;color:var(--mute);text-align:center;margin-bottom:8px}
+  .gobtn{width:100%;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:13px;color:#fff;background:var(--azul);border-radius:10px;padding:12px;display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+  .gobtn:hover{background:var(--azul-d)}.gobtn svg{width:15px;height:15px}
+  #scrSicar{background:#fff}
+  .sicar-head{background:var(--azul);color:#fff;padding:36px 16px 13px;display:flex;align-items:center;gap:9px}
+  .sicar-head .govbr{color:#fff}.sicar-head .govbr i{color:var(--amarelo)}
+  .sicar-head .sb{font-weight:800;font-size:15px}
+  .sicar-body{flex:1;overflow-y:auto;padding:18px 16px;text-align:center}
+  .sicar-ok{width:74px;height:74px;border-radius:50%;background:var(--verde-cl);display:flex;align-items:center;justify-content:center;margin:14px auto 0;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+  .sicar-ok svg{width:40px;height:40px}
+  .sicar-body h3{font-size:17px;font-weight:800;color:var(--ink);margin-top:15px}
+  .sicar-body p{font-size:12px;color:var(--mute);margin-top:8px;line-height:1.5;font-family:'Inter',sans-serif}
+  .recibo{background:#f4f7fb;border:1px solid var(--azul-cl);border-radius:10px;padding:12px;margin-top:16px;text-align:left}
+  .recibo .rl{font-size:9px;color:var(--mute2);font-weight:700;text-transform:uppercase}
+  .recibo .rv{font-size:12px;font-weight:700;color:var(--ink);margin-top:2px;font-family:'Inter',sans-serif}
+
+  .reset{display:block;margin:12px auto 0;background:none;border:1px solid rgba(255,255,255,.2);color:#9fb0c4;font-family:inherit;font-size:11px;font-weight:600;border-radius:8px;padding:7px 15px;cursor:pointer;transition:.15s}
+  .reset:hover{background:rgba(255,255,255,.08);color:#fff}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,160%);background:#071d41;color:#fff;border-radius:11px;padding:11px 17px;font-size:12.5px;font-weight:600;box-shadow:0 16px 40px -12px #000a;z-index:90;transition:transform .4s cubic-bezier(.2,1.3,.4,1);display:flex;align-items:center;gap:9px}
+  .toast.on{transform:translate(-50%,0)}.toast svg{width:15px;height:15px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="top">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 019.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/></svg></div>
+      <div><h1>CAR <span>Vivo</span></h1><p>Mesa de Análise + a volta do produtor à fila</p></div>
+    </div>
+    <div class="ribbon">PROTÓTIPO · MVP · dados fictícios</div>
+  </div>
+
+  <div class="flowbar">
+    <div class="fstep on" data-f="0"><span class="fn">1</span> Analista revisa e dispara</div>
+    <span class="farrow">→</span>
+    <div class="fstep" data-f="1"><span class="fn">2</span> Produtor recebe</div>
+    <span class="farrow">→</span>
+    <div class="fstep" data-f="2"><span class="fn">3</span> Lê e corrige</div>
+    <span class="farrow">→</span>
+    <div class="fstep" data-f="3"><span class="fn">4</span> Volta à fila como prioridade</div>
+  </div>
+
+  <div class="split">
+    <!-- ===== MESA DE ANÁLISE ===== -->
+    <div class="mesa">
+      <div class="m-bar">
+        <div class="l"><span class="govbr">gov<i>.br</i></span><span class="m-div"></span>
+          <div class="m-ttl">SICAR · Mesa de Análise<small>módulo de comunicação · CAR Vivo</small></div></div>
+        <div class="m-who"><div style="text-align:right"><b>Ana</b><div style="font-size:9.5px;color:var(--mute2)">INEA · Serra Fluminense</div></div><div class="av">A</div></div>
+      </div>
+
+      <!-- eficiência ponderada -->
+      <div class="eff">
+        <div class="eff-card you">
+          <div class="el"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg> Sua eficiência (ponderada)</div>
+          <div class="ev">128<small> / 100 média</small></div>
+          <div class="bar"><span style="width:85%"></span></div>
+        </div>
+        <div class="eff-card">
+          <div class="el">Casos hoje · por complexidade</div>
+          <div class="ev">14 <small>(peso 31)</small></div>
+          <div class="bar"><span style="width:62%"></span></div>
+        </div>
+        <div class="eff-card">
+          <div class="el">Aguardando o produtor</div>
+          <div class="ev" id="waitCount">3</div>
+          <div class="bar"><span style="width:40%;background:linear-gradient(90deg,var(--amarelo-d),var(--amarelo))"></span></div>
+        </div>
+      </div>
+
+      <div class="mesa-body">
+        <!-- fila -->
+        <div class="queue" id="queue">
+          <div class="q-h">Fila de análise <span class="ord">ordem: dificuldade</span></div>
+          <!-- itens injetados via JS -->
+        </div>
+
+        <!-- ficha do caso ativo -->
+        <div class="ficha" id="ficha">
+          <div class="f-head">
+            <div class="f-flag red" id="fFlag"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div>
+            <div><div class="f-nm">Sítio Cachoeira</div><div class="f-mt">RJ-3304-047 · 17,5 ha · Bom Jardim/RJ</div></div>
+            <div class="f-badge red" id="fBadge">● pendência aberta</div>
+          </div>
+
+          <div id="fPends">
+            <div class="pend-row"><span class="pend-ic bad"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span>
+              <div class="pend-t">APP de curso d'água insuficiente<small>faixa declarada: 18 m · exigida: 30 m (Cód. Florestal, art. 4º)</small></div></div>
+            <div class="pend-row"><span class="pend-ic ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+              <div class="pend-t">Geometria, Reserva Legal e documentação<small>conferidas — sem outras pendências</small></div></div>
+          </div>
+
+          <div id="fActions">
+            <div class="ai-box">
+              <div class="ai-h"><svg viewBox="0 0 24 24" fill="none" stroke="#8b2fc9" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke-linecap="round"/></svg> MENSAGEM TRADUZIDA PELA IA · revise antes de enviar</div>
+              <textarea id="msgText">Olá! Aqui é do órgão ambiental, sobre o seu CAR do Sítio Cachoeira. Encontramos um ponto a ajustar: a faixa de mata ao lado do rio precisa ter 30 metros preservados, mas seu cadastro mostra 18 metros. É simples de corrigir e a gente te mostra como. Toque no botão para ver o passo a passo. Prazo: 30 dias.</textarea>
+              <div class="ai-hint">A IA traduz a exigência técnica em linguagem clara, com base na norma. Você revisa e decide — a IA não envia sozinha.</div>
+            </div>
+            <div class="channels">
+              <div class="ch on" data-ch="wa" onclick="toggleCh(this)">
+                <span class="cic wa"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15l-1.4 5 5.1-1.3A10 10 0 1012 2zm5.4 14c-.2.6-1.2 1.1-1.7 1.1-.4 0-1 .1-3.3-.9-2.8-1.2-4.5-4-4.7-4.2-.1-.2-1-1.4-1-2.6 0-1.2.6-1.8.9-2 .2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.4.5-.3.3c-.1.1-.3.3-.1.5.1.3.7 1.1 1.4 1.8 1 .8 1.7 1.1 2 1.2.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.5-.1l1.9.9c.2.1.4.2.4.3.1.1.1.7-.1 1.3z"/></svg></span>
+                <div><div class="cnm">WhatsApp</div><div class="cd">+55 22 9****-**47</div></div>
+                <span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+              </div>
+              <div class="ch on" data-ch="em" onclick="toggleCh(this)">
+                <span class="cic em"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M22 6l-10 7L2 6"/></svg></span>
+                <div><div class="cnm">E-mail</div><div class="cd">p****047@email.com</div></div>
+                <span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+              </div>
+            </div>
+            <button class="send" id="sendBtn" onclick="dispatch()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg> Notificar produtor</button>
+            <div class="sent-note" id="sentNote"><svg viewBox="0 0 24 24" fill="none" stroke="var(--verde-d)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span id="sentTxt">Enviado · aguardando o produtor</span></div>
+            <div class="legal">A retificação só vale no SICAR oficial. O CAR Vivo lê a pendência (API Conecta gov.br), traduz, entrega no canal do produtor e o conduz de volta — sem nunca escrever no banco do CAR.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PRODUTOR ===== -->
+    <div class="phone-wrap">
+      <div class="p-label"><span class="dot"></span> Lado do produtor · celular</div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="statusbar"><span>9:41</span><span>📶 🔋</span></div>
+          <!-- WhatsApp -->
+          <div class="scr on" id="scrWa">
+            <div class="wa-head"><span class="back">‹</span>
+              <div class="wav"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 019.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/></svg></div>
+              <div><div class="wn">CAR Vivo · Órgão Ambiental</div><div class="ws">conta oficial verificada</div></div></div>
+            <div class="wa-body" id="waBody">
+              <div class="wa-empty" id="waEmpty">📱 WhatsApp do Seu Raimundo<br><br>Quando a Ana disparar a notificação, a mensagem chega aqui.</div>
+            </div>
+          </div>
+          <!-- PWA -->
+          <div class="scr" id="scrApp">
+            <div class="app-head"><div class="ah-b">CAR Vivo · sem instalar nada</div><div class="ah-t">Sítio Cachoeira</div><span class="pill">Pendência</span></div>
+            <div class="app-body">
+              <div class="card">
+                <div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="var(--amarelo-d)" stroke-width="2.2"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" stroke-linecap="round" stroke-linejoin="round"/></svg>O que precisa corrigir</div>
+                <div class="legenda">"A faixa de mata ao lado do rio precisa ter 30 metros preservados. Hoje o seu cadastro mostra 18 metros."</div>
+                <div class="compare"><div class="cbox now"><div class="cl">Hoje</div><div class="cv">18 m</div></div><div class="cbox need"><div class="cl">Necessário</div><div class="cv">30 m</div></div></div>
+              </div>
+              <div class="card">
+                <div class="ct"><svg viewBox="0 0 24 24" fill="none" stroke="var(--verde-d)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Como resolver, em 3 passos</div>
+                <div class="step"><span class="sn">1</span><span class="stt">Entrar no SICAR com login gov.br</span></div>
+                <div class="step"><span class="sn">2</span><span class="stt">Abrir a retificação do imóvel</span></div>
+                <div class="step"><span class="sn">3</span><span class="stt">Ajustar a faixa de mata para 30 m e enviar</span></div>
+              </div>
+            </div>
+            <div class="app-cta"><div class="why">Você é levado ao sistema oficial — é lá que a correção vale.</div>
+              <button class="gobtn" onclick="goSicar()"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14L21 3M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/></svg>Abrir o SICAR oficial</button></div>
+          </div>
+          <!-- SICAR -->
+          <div class="scr" id="scrSicar">
+            <div class="sicar-head"><span class="govbr">gov<i>.br</i></span><span class="sb">· SICAR</span></div>
+            <div class="sicar-body">
+              <div class="sicar-ok"><svg viewBox="0 0 24 24" fill="none" stroke="var(--verde)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+              <h3>Retificação concluída</h3>
+              <p>A correção foi registrada no sistema oficial e seu cadastro voltou para a fila de validação — agora regular.</p>
+              <div class="recibo"><div class="rl">Recibo</div><div class="rv">RJ-3304-047 · retificado em 27/06/2026</div><div class="rl" style="margin-top:9px">Situação</div><div class="rv" style="color:var(--verde-d)">Ativo · prioridade na fila</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="reset" onclick="resetDemo()">↺ Reiniciar demonstração</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="#7fe0a4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span id="toastTxt"></span></div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  let chans={wa:true,em:true};
+
+  // fila inicial (Cachoeira é o caso ativo)
+  const baseQueue=[
+    {id:'cach',nm:'Sítio Cachoeira',meta:'RJ-3304-047 · supressão de APP 0,42 ha',dot:'red',tags:[['dif','Difícil · peso 4']],active:true},
+    {id:'rec',nm:'Fazenda Recanto',meta:'RJ-3304-051 · sobreposição + divergência doc',dot:'red',tags:[['dif','Difícil · peso 4']]},
+    {id:'pin',nm:'Sítio Três Pinheiros',meta:'RJ-3304-062 · falta CCIR',dot:'amber',tags:[['med','Média · peso 2']]},
+    {id:'boa',nm:'Fazenda Boa Vista',meta:'RJ-3304-070 · conferência de máquina',dot:'green',tags:[['easy','Fácil · peso 1']]},
+    {id:'sta',nm:'Sítio Santa Clara',meta:'RJ-3304-073 · pronto para validar',dot:'green',tags:[['easy','Fácil · peso 1']]},
+  ];
+  function renderQueue(items){
+    const q=$('queue');
+    q.querySelectorAll('.qi').forEach(e=>e.remove());
+    items.forEach(it=>{
+      const d=document.createElement('div');
+      d.className='qi'+(it.active?' active':'')+(it.justMoved?' new':'');
+      d.innerHTML=`<div class="qi-top"><span class="qi-dot ${it.dot}"></span><span class="qi-nm">${it.nm}</span></div>
+        <div class="qi-meta">${it.meta}</div>
+        <div class="qi-tags">${it.tags.map(t=>`<span class="tag ${t[0]}">${t[1]}</span>`).join('')}</div>`;
+      q.appendChild(d);
+    });
+  }
+  renderQueue(baseQueue);
+
+  window.toggleCh=el=>{const k=el.dataset.ch;chans[k]=!chans[k];el.classList.toggle('on',chans[k]);
+    $('sendBtn').disabled=!(chans.wa||chans.em);};
+  function setFlow(n){document.querySelectorAll('.fstep').forEach(f=>f.classList.toggle('on',+f.dataset.f<=n));}
+  function toast(m){const t=$('toast');$('toastTxt').textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600);}
+  function show(scr){['scrWa','scrApp','scrSicar'].forEach(s=>$(s).classList.toggle('on',s===scr));}
+
+  window.dispatch=()=>{
+    const btn=$('sendBtn'); btn.disabled=true; btn.style.opacity=.6;
+    const msg=$('msgText').value.trim();
+    const now=new Date(); const hh=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    const empty=$('waEmpty'); if(empty) empty.remove();
+    const b=document.createElement('div'); b.className='bubble';
+    b.innerHTML=`<div class="sender">CAR Vivo · Órgão Ambiental</div><div class="bt">${msg.replace(/</g,'&lt;')}</div>
+      <div class="cta" onclick="openApp()">Ver o passo a passo →</div><div class="time">${hh} ✓✓</div>`;
+    $('waBody').appendChild(b); $('waBody').scrollTop=$('waBody').scrollHeight;
+    setFlow(1); $('sentNote').classList.add('on');
+    const canais=[chans.wa?'WhatsApp':null,chans.em?'e-mail':null].filter(Boolean).join(' + ');
+    $('sentTxt').textContent='Enviado por '+canais+' · aguardando o produtor';
+    toast('Notificação enviada ao produtor');
+  };
+  window.openApp=()=>{ show('scrApp'); setFlow(2); toast('Produtor abriu a pendência traduzida'); };
+
+  window.goSicar=()=>{
+    show('scrSicar'); setFlow(3);
+    $('sentTxt').textContent='Produtor concluiu a retificação ✓';
+    // atualiza a ficha do analista: vira verde
+    $('fFlag').className='f-flag green';
+    $('fFlag').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+    $('fBadge').className='f-badge green'; $('fBadge').textContent='✓ corrigido — pronto p/ revalidar';
+    $('fPends').innerHTML='<div class="pend-row"><span class="pend-ic ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><div class="pend-t">APP corrigida para 30 m pelo produtor<small>retificação concluída no SICAR · 27/06/2026</small></div></div>';
+    $('fActions').innerHTML='<div style="margin-top:14px;background:var(--verde-cl);border:1px solid #bce6cd;border-radius:11px;padding:13px;font-size:12.5px;color:var(--verde-d);font-weight:600;line-height:1.5">Cadastro retificado recentemente. Movido para o <b>topo da fila como prioridade</b> — casos corrigidos voltam à frente para revalidação rápida.</div>';
+    // reordena a fila: Cachoeira sobe com selo prioridade
+    const reordered=[
+      {id:'cach',nm:'Sítio Cachoeira',meta:'RJ-3304-047 · corrigido agora · revalidar',dot:'green',tags:[['prio','★ Prioridade · corrigido agora']],active:true,justMoved:true},
+      {id:'rec',nm:'Fazenda Recanto',meta:'RJ-3304-051 · sobreposição + divergência doc',dot:'red',tags:[['dif','Difícil · peso 4']]},
+      {id:'pin',nm:'Sítio Três Pinheiros',meta:'RJ-3304-062 · falta CCIR',dot:'amber',tags:[['med','Média · peso 2']]},
+      {id:'boa',nm:'Fazenda Boa Vista',meta:'RJ-3304-070 · conferência de máquina',dot:'green',tags:[['easy','Fácil · peso 1']]},
+      {id:'sta',nm:'Sítio Santa Clara',meta:'RJ-3304-073 · pronto para validar',dot:'green',tags:[['easy','Fácil · peso 1']]},
+    ];
+    setTimeout(()=>{ renderQueue(reordered);
+      $('queue').querySelector('.q-h .ord').textContent='ordem: prioridade';
+      $('waitCount').textContent='2';
+      toast('Cadastro voltou ao topo da fila como prioridade ✓');
+    },500);
+  };
+
+  window.resetDemo=()=>{
+    show('scrWa'); setFlow(0);
+    $('waBody').innerHTML='<div class="wa-empty" id="waEmpty">📱 WhatsApp do Seu Raimundo<br><br>Quando a Ana disparar a notificação, a mensagem chega aqui.</div>';
+    $('sentNote').classList.remove('on');
+    const btn=$('sendBtn'); if(btn){btn.disabled=false; btn.style.opacity=1;}
+    chans={wa:true,em:true};
+    // restaura ficha
+    $('fFlag').className='f-flag red';
+    $('fFlag').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>';
+    $('fBadge').className='f-badge red'; $('fBadge').textContent='● pendência aberta';
+    $('fPends').innerHTML='<div class="pend-row"><span class="pend-ic bad"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span><div class="pend-t">APP de curso d&#39;água insuficiente<small>faixa declarada: 18 m · exigida: 30 m (Cód. Florestal, art. 4º)</small></div></div><div class="pend-row"><span class="pend-ic ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><div class="pend-t">Geometria, Reserva Legal e documentação<small>conferidas — sem outras pendências</small></div></div>';
+    $('fActions').innerHTML=`<div class="ai-box"><div class="ai-h"><svg viewBox="0 0 24 24" fill="none" stroke="#8b2fc9" stroke-width="2"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke-linecap="round"/></svg> MENSAGEM TRADUZIDA PELA IA · revise antes de enviar</div><textarea id="msgText">Olá! Aqui é do órgão ambiental, sobre o seu CAR do Sítio Cachoeira. Encontramos um ponto a ajustar: a faixa de mata ao lado do rio precisa ter 30 metros preservados, mas seu cadastro mostra 18 metros. É simples de corrigir e a gente te mostra como. Toque no botão para ver o passo a passo. Prazo: 30 dias.</textarea><div class="ai-hint">A IA traduz a exigência técnica em linguagem clara, com base na norma. Você revisa e decide — a IA não envia sozinha.</div></div>
+      <div class="channels"><div class="ch on" data-ch="wa" onclick="toggleCh(this)"><span class="cic wa"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15l-1.4 5 5.1-1.3A10 10 0 1012 2z"/></svg></span><div><div class="cnm">WhatsApp</div><div class="cd">+55 22 9****-**47</div></div><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></div><div class="ch on" data-ch="em" onclick="toggleCh(this)"><span class="cic em"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M22 6l-10 7L2 6"/></svg></span><div><div class="cnm">E-mail</div><div class="cd">p****047@email.com</div></div><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span></div></div>
+      <button class="send" id="sendBtn" onclick="dispatch()"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg> Notificar produtor</button>
+      <div class="sent-note" id="sentNote"><svg viewBox="0 0 24 24" fill="none" stroke="var(--verde-d)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span id="sentTxt">Enviado · aguardando o produtor</span></div>
+      <div class="legal">A retificação só vale no SICAR oficial. O CAR Vivo lê a pendência (API Conecta gov.br), traduz, entrega no canal do produtor e o conduz de volta — sem nunca escrever no banco do CAR.</div>`;
+    renderQueue(baseQueue);
+    $('queue').querySelector('.q-h .ord').textContent='ordem: dificuldade';
+    $('waitCount').textContent='3';
+  };
+})();
+</script>
+</body>
+</html>

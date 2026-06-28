@@ -1,0 +1,13 @@
+# 6 — Próximos passos
+
+Para transformar o CAR Vivo de protótipo em solução real, vemos quatro frentes encadeadas:
+
+**Integração de dados (o que destrava tudo).** O passo mais crítico é obter acesso às APIs documentadas do SICAR no Conecta gov.br, para ler as pendências de retificação reais em vez de simulá-las. Isso depende de articulação institucional com a MGI e com um órgão ambiental estadual (no nosso caso, o INEA, no Rio de Janeiro). Sem esse acesso, a solução não sai do mock — com ele, o ciclo completo passa a funcionar com dados verdadeiros.
+
+**Parceiros institucionais e piloto.** Proporíamos um piloto regional no RJ, com um lote de imóveis reais de uma região como a Serra Fluminense, em parceria com o órgão ambiental estadual e, idealmente, com apoio de uma cooperativa ou sindicato rural para alcançar os produtores. O objetivo do piloto é medir a métrica-norte: a taxa de conversão de notificação em retificação concluída.
+
+**Usuários para teste e validação.** Validaríamos as duas pontas com seus públicos reais: produtores rurais (especialmente os de menor letramento digital e os de cadastro órfão, que são o caso mais difícil) testando a clareza da mensagem traduzida e a facilidade de conclusão; e analistas ambientais do OEMA testando se o painel realmente reduz o esforço de notificar, sem adicionar trabalho ao fluxo que já fazem.
+
+**Equipe e desenvolvimento tecnológico.** Precisaríamos de três perfis: um desenvolvedor full-stack (página do produtor + painel do analista + orquestrador de canais), um especialista em geoprocessamento e dados do CAR (modelagem das pendências e regras do Código Florestal) e um profissional de produto/UX (jornada do produtor e usabilidade no campo). O motor de tradução usaria a API do Claude (Anthropic), com grounding na norma oficial e guardrails anti-alucinação. Tecnicamente, evoluiríamos do MVP em três incrementos: orquestrador multicanal completo (WhatsApp/Telegram/gov.br além do e-mail), fluxo de recuperação de contato órfão (cruzamento do CPF do titular) e um painel de métricas de conversão.
+
+**Recursos financeiros.** O custo operacional é baixo e majoritariamente público: e-mail e Telegram são gratuitos, o WhatsApp Business API é ativável conforme a escala, a tradução por IA custa centavos por notificação (mensagens curtas) e a hospedagem é enxuta. O investimento principal está nas horas de desenvolvimento do piloto e na articulação institucional — não em infraestrutura cara. Como Bem Público Digital open source, a solução pode ser mantida e adaptada por qualquer estado, diluindo o custo entre os entes que a adotarem.
